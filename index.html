@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>好禮物交換大會</title>
+<meta name="claude:search" content="聖誕主題的交換禮物活動工具，分成主持人與參與者：參與者在主持人的裝置上輪流填寫名字與禮物、用相機拍大頭貼並私下投票；主持人看到所有人的資料，並使用計分板、投票彙整與可調整比例的抽籤轉盤。附聖誕歌曲背景音樂與飄雪畫面。類似派對遊戲計分器與幸運輪盤。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--pine:#0c2e22;--pine2:#14422f;--card:#123b2b;--red:#c62b3d;--red2:#9e1d2e;--gold:#e6b450;--snow:#fbf6ec;--ink:#fbf6ec;--muted:#bcd3c6;--line:rgba(230,180,80,.32)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--pine) radial-gradient(1200px 600px at 50% -10%,#1d5a41 0,transparent 70%) no-repeat;color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;min-height:100vh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+h1,h2,h3{font-family:"Noto Serif TC","PingFang TC",serif;line-height:1.15;margin:0;font-weight:900}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+a{color:var(--gold)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<style>
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header{position:relative;z-index:1;text-align:center;padding:calc(env(safe-area-inset-top) + 10px) 16px 18px}
+.garland{display:block;width:100%;height:56px;margin-bottom:4px}
+header h1{font-size:clamp(30px,6vw,50px);color:var(--snow);letter-spacing:.02em}
+.music{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--gold);background:rgba(12,46,34,.75);color:var(--gold);font-weight:700;cursor:pointer}
+.music svg{width:20px;height:20px}
+.music[aria-pressed=true]{background:var(--gold);color:#2a1d05}
+@media(max-width:520px){.music span{display:none}.music{padding:8px 11px}header h1{padding:0 40px;font-size:26px}}
+header p{margin:6px 0 0;color:var(--gold);font-family:"Noto Serif TC",serif;font-weight:700;font-size:clamp(15px,2.4vw,18px)}
+</style>
+<header>
+  <svg class="garland" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 6 Q150 46 300 6 T600 6 T900 6 T1200 6" fill="none" stroke="#2f7a53" stroke-width="9" stroke-linecap="round"/>
+    <path d="M0 6 Q150 46 300 6 T600 6 T900 6 T1200 6" fill="none" stroke="#1f5c3d" stroke-width="3" stroke-dasharray="2 7"/>
+    <g>
+      <line x1="150" y1="26" x2="150" y2="36" stroke="#e6b450" stroke-width="2"/><circle cx="150" cy="44" r="9" fill="#c62b3d"/>
+      <line x1="450" y1="26" x2="450" y2="34" stroke="#e6b450" stroke-width="2"/><circle cx="450" cy="42" r="8" fill="#e6b450"/>
+      <line x1="750" y1="26" x2="750" y2="36" stroke="#e6b450" stroke-width="2"/><circle cx="750" cy="44" r="9" fill="#c62b3d"/>
+      <line x1="1050" y1="26" x2="1050" y2="34" stroke="#e6b450" stroke-width="2"/><circle cx="1050" cy="42" r="8" fill="#e6b450"/>
+      <circle cx="300" cy="10" r="4" fill="#fbf6ec"/><circle cx="600" cy="10" r="4" fill="#fbf6ec"/><circle cx="900" cy="10" r="4" fill="#fbf6ec"/>
+    </g>
+  </svg>
+  <h1>第二屆好禮物交換大會</h1>
+  <p>Merry Christmas · 2026</p>
+  <button id="music" class="music" type="button" aria-pressed="false" aria-label="播放聖誕音樂"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>音樂</span></button>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:20;display:flex;gap:6px;justify-content:center;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));margin-top:calc(-1 * env(safe-area-inset-top));background:rgba(12,46,34,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-block:1px solid var(--line)}
+nav a{flex:1 1 0;max-width:150px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 6px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:700;font-size:15px}
+nav a svg{width:20px;height:20px;flex:none}
+nav a[aria-current=page]{background:var(--red);color:#fff}
+nav a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+@media(max-width:760px){
+  nav{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-bottom:0}
+  nav a{flex-direction:column;gap:2px;font-size:12px;padding:6px 2px;border-radius:14px;min-height:52px}
+  main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+</style>
+<nav aria-label="分頁" id="nav">
+  <a href="#rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a2 2 0 0 0-2 2"/><path d="M20 4v14h-6"/></svg>規則</a>
+  <a href="#players" data-role="host" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/></svg>玩家</a>
+  <a href="#games" data-role="host" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>遊戲</a>
+  <a href="#votes" data-role="host" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M12 10V4M9 7h6"/><path d="M3 14h18"/></svg>投票</a>
+  <a href="#draw" data-role="host" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M12 9v12M3 13h18"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z"/></svg>抽籤</a>
+  <a href="#wheel" data-role="host" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>轉盤</a>
+  <a href="#me" data-role="player" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>我的資料</a>
+  <a href="#myvote" data-role="player" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M12 10V4M9 7h6"/><path d="M3 14h18"/></svg>我的投票</a>
+  <a href="#turn" data-role="kiosk" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg>輪流填寫</a>
+</nav>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin:0 0 16px}
+.sec-h h2{font-size:clamp(26px,4.4vw,36px)}
+.sec-h p{margin:0;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--red2)}
+.btn.gold{background:var(--gold);color:#2a1d05}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--snow)}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text],input[type=number],input:not([type]),select{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:#0b281e;color:var(--snow)}
+.av{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--red);color:#fff;font-weight:900;font-family:"Noto Serif TC",serif;border:2px solid var(--gold)}
+.av.s{width:30px;height:30px;font-size:14px;border-width:1.5px}
+.av.xl{width:96px;height:96px;font-size:38px;border-width:3px}
+.av.lg{width:64px;height:64px;font-size:26px}
+.badge{padding:3px 10px;border-radius:999px;background:#0b281e;color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
+.badge.ok{background:#2f7a53;color:#fff}.badge.bad{background:var(--red);color:#fff}
+.note{color:var(--muted);font-size:14px}
+.empty{text-align:center;padding:40px 16px}
+</style>
+
+<main>
+<div id="banner" class="banner" hidden></div>
+<style>.banner{margin:0 0 18px;padding:14px 18px;border-radius:16px;background:var(--red);border:1.5px solid var(--gold);font-weight:700}.banner .btn{margin-top:10px}</style>
+
+<style>
+.rules{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.rules .wide{grid-column:1/-1}}
+.rules h3{font-size:22px;color:var(--gold);margin-bottom:10px}
+.rules h4{margin:14px 0 6px;font-size:17px}
+.rules p,.rules li{max-width:70ch}
+.rules ol,.rules ul{margin:6px 0;padding-left:1.3em}
+.rules li{margin:4px 0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;list-style:none;padding:0!important;margin:0}
+.steps li{margin:0;background:var(--red);border-radius:16px;padding:14px;font-weight:700}
+.steps li span{display:block;font-family:"Noto Serif TC",serif;color:var(--gold);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--gold);font-weight:700}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--gold);font-weight:700}}
+</style>
+<section id="t-rules" aria-labelledby="h-rules">
+  <div class="sec-h"><h2 id="h-rules">遊戲規則與交換指南</h2></div>
+  <div class="rules">
+    <div class="card wide">
+      <h3>四個關卡</h3>
+      <ol class="steps">
+        <li><span>第一關</span>禮物介紹</li>
+        <li><span>第二關</span>小遊戲</li>
+        <li><span>第三關</span>禮物投票</li>
+        <li><span>第四關</span>轉盤抽籤</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>第一關：禮物介紹</h3>
+      <p>每個人輪流上台介紹自己帶來的禮物，其他人可以自由提問。</p>
+      <ul>
+        <li>禮物只能看，<b>不能觸摸</b></li>
+        <li>這一關不計分，但後面投票和投入積分都要靠這裡的印象，請仔細聽</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>第三關：禮物投票</h3>
+      <p>每人有 100 積分，分給其他人的禮物，投票結果決定第四關的抽籤順序：總分最低的禮物第一個抽，最高的最後抽。</p>
+      <ol>
+        <li>每個人把 100 積分自由分配給其他 4 份禮物，<b>不能投給自己的禮物</b>。</li>
+        <li>每份禮物收到的分數加總，就是該禮物的禮物分數。</li>
+        <li>依禮物分數由低到高排出抽籤順序。</li>
+      </ol>
+      <p class="note">這裡的 100 積分只用來投票，跟第二關的遊戲積分是分開的。</p>
+    </div>
+    <div class="card wide">
+      <h3>第二關：小遊戲</h3>
+      <p>三個小遊戲的得分加總，就是每個人的遊戲積分，第四關抽籤時會用到。</p>
+      <table class="stack">
+        <thead><tr><th>遊戲</th><th>進行方式</th><th>回合</th><th>計分</th></tr></thead>
+        <tbody>
+          <tr><td>A. tempo 遊戲</td><td>每人輪流出題，以 tempo 遊戲方式進行；有 2 人出局時該回合結束</td><td>5</td><td>沒出局的 3 人各得 2 分</td></tr>
+          <tr><td>B. 手感遊戲</td><td>每人 10 顆球，投進指定區域得遊戲分，依遊戲分高低決定該回合名次</td><td>3</td><td>每回合冠軍 5 分、亞軍 3 分</td></tr>
+          <tr><td>C. 感應遊戲</td><td>每人輪流出題，拉出一段皮尺讓其他人猜長度</td><td>5</td><td>猜中準確數字得 5 分；沒人猜中時，最接近者得 2 分</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card wide">
+      <h3>第四關：轉盤抽籤</h3>
+      <p>依第三關排出的順序，一份一份抽出禮物的新主人。每抽一份，大家先決定要投入多少遊戲積分，再轉轉盤。</p>
+      <h4>抽籤規則</h4>
+      <ol>
+        <li>除了禮物主人，還沒拿到禮物的人都會參加這份禮物的抽籤，<b>不能選擇不參加</b>。</li>
+        <li>每個人自行決定要投入多少遊戲積分，可以投 0 分。</li>
+        <li>每個人在轉盤上的區域 = 投入的遊戲積分 + 基礎分 25。投 0 分還是有 25 分，只是機率比較低。</li>
+        <li>轉轉盤，指針停在誰的區域，誰就得到這份禮物。</li>
+        <li>投入的積分不論有沒有抽中都會用掉，不能再拿去抽其他禮物。</li>
+        <li>抽中的人退出後面所有抽籤，每個人只會拿到一份禮物。</li>
+      </ol>
+      <h4>最後一份禮物只剩主人自己時</h4>
+      <p>如果抽完第 4 份禮物後，唯一還沒拿到禮物的人剛好是最後一份禮物的主人，就進行「交換轉盤」：</p>
+      <ol>
+        <li>已經抽到禮物的 4 個人以相同比例放上轉盤（不用投積分）。</li>
+        <li>轉中的人把手上的禮物交給最後那位，自己拿走最後一份禮物。</li>
+      </ol>
+      <p class="note">交換後不會有人拿到自己的禮物。</p>
+    </div>
+    <div class="card wide">
+      <h3>玩家須知</h3>
+      <p>遊戲積分只能讓你在轉盤上多佔一點位置，結果還是看運氣。</p>
+      <ul>
+        <li><b>想要的禮物排在後面</b>：前面的人抽中就會退出，所以越後面的禮物競爭者越少；不過你也可能先抽中別的禮物，存下的積分就用不到了。</li>
+        <li><b>積分用掉就沒了</b>：投入某份禮物的積分不管有沒有抽中都會用掉，分配前先想清楚最想要哪一份。</li>
+        <li><b>沒用完的積分</b>：抽中禮物後退出，剩下的積分就作廢。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.pgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.pc{display:grid;gap:10px;justify-items:center;text-align:center}
+.pc .fl{width:100%;text-align:start;font-size:14px;color:var(--muted);display:grid;gap:4px}
+.pbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pbtns label{cursor:pointer}
+.danger-row{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.src{font-size:13px;color:var(--gold);font-weight:700}
+.pc select{font-size:15px}
+.extra{margin-top:18px}
+.extra ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.extra li{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+</style>
+<section id="t-players" hidden aria-labelledby="h-players">
+  <div class="sec-h"><h2 id="h-players">玩家與禮物</h2><button class="btn gold" id="kioskOn" type="button">開啟參與者模式（輪流填寫）</button></div>
+  <p class="note" style="margin:-6px 0 16px">把這台裝置交給大家輪流填資料、拍照和投票，每個人只會看到自己的內容。</p>
+  <div id="pl" class="pgrid"></div>
+  <div id="extra"></div>
+  <div class="danger-row"><button class="btn ghost sm" id="addMe" type="button" hidden>加入我自己</button><button class="btn ghost sm" id="addManual" type="button">新增代填玩家</button><button class="btn ghost sm" id="resetAll" type="button">清除遊戲紀錄</button></div>
+</section>
+
+<style>
+.lb{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));margin-bottom:22px}
+.lbc{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.lbc.top{background:var(--red);border-color:var(--gold)}
+.lbc .rk{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--gold);font-size:20px;width:1.2em}
+.lbc .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbc small{display:block;color:var(--muted);font-size:13px}
+.lbc.top small{color:#ffe7c2}
+.lbc .tt{margin-inline-start:auto;font-family:"Noto Serif TC",serif;font-size:30px;font-weight:900;color:var(--snow)}
+.game{margin-bottom:18px}
+.game h3{font-size:22px;color:var(--gold)}
+.game .gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:12px}
+.rounds{display:grid;gap:10px}
+.round{padding:12px;border-radius:14px;background:#0e3226}
+.rh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
+.rh span{color:var(--muted);font-size:14px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:8px}
+.chip{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--pine2);cursor:pointer;text-align:start}
+.chip span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.chip em{font-style:normal;font-size:13px;font-weight:700;color:var(--gold)}
+.chip.out{opacity:.55;background:#2a1a1c;border-color:var(--red)}
+.chip.out em{color:#ff9aa6}
+.chip.win{background:var(--red);border-color:var(--gold)}
+.chip.win em{color:#fff}
+.bsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.bsel label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--snow)}
+.ck input{width:22px;height:22px;accent-color:var(--red)}
+</style>
+<section id="t-games" hidden aria-labelledby="h-games">
+  <div class="sec-h"><h2 id="h-games">第二關計分板</h2><p>分數會自動加總</p></div>
+  <div id="lb" class="lb"></div>
+  <div class="card game"><div class="gh"><h3>A. tempo 遊戲</h3><span class="note">點選出局的 2 人，其餘 3 人各得 2 分</span></div><div id="ga" class="rounds"></div></div>
+  <div class="card game"><div class="gh"><h3>B. 手感遊戲</h3><span class="note">冠軍 5 分、亞軍 3 分</span></div><div id="gb" class="rounds"></div></div>
+  <div class="card game"><div class="gh"><h3>C. 感應遊戲</h3><span class="note">最接近者 2 分；精準猜中 5 分</span></div><div id="gc" class="rounds"></div></div>
+</section>
+
+<style>
+.vgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ch b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;gap:10px;padding:5px 0}
+.vrow span{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow input{text-align:center}
+.vres{margin-top:20px}
+.olist{list-style:none;padding:0;margin:10px 0 16px;display:grid;gap:8px}
+.olist li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#0e3226}
+.olist .no{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--gold);font-size:18px;white-space:nowrap}
+.olist .gn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.olist .sc{font-weight:700}
+</style>
+<section id="t-votes" hidden aria-labelledby="h-votes">
+  <div class="sec-h"><h2 id="h-votes">第三關：禮物投票</h2><button class="btn gold sm" id="kioskOn2" type="button">開啟參與者模式</button></div>
+  <p class="note" style="margin:-6px 0 16px">每人 100 分，不能投自己的禮物。</p>
+  <div id="vt" class="vgrid"></div>
+  <div class="card vres"><h3 style="font-size:22px;color:var(--gold)">抽籤順序（分數低的先抽）</h3><div id="vres"></div></div>
+</section>
+
+<style>
+.prog{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.pg{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.pg.now{background:var(--red);border-color:var(--gold);font-weight:700}
+.pg.done{opacity:.75}
+.pg b{color:var(--gold)}
+.drawgrid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.drawgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.wheel{position:relative;width:min(100%,540px,62vh);min-width:240px;aspect-ratio:1;margin:0 auto}
+.wheel canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 6px #7a1422,0 0 0 9px var(--gold),0 18px 50px rgba(0,0,0,.45);will-change:transform}
+.wheel::before{content:"";position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:2;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid var(--gold);filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.spinrow{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.spinrow .btn{min-width:160px;font-size:18px;min-height:52px}
+.now-h{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.now-h h3{font-size:clamp(22px,3.6vw,30px)}
+.now-h p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.ir{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ir .in b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ir .in small{color:var(--muted)}
+.ir .pct{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--gold);font-size:20px}
+.step{grid-column:1/-1;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px}
+.step button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--pine2);font-size:22px;font-weight:700;cursor:pointer}
+.step input{text-align:center}
+@media(min-width:520px){.ir{grid-template-columns:auto minmax(0,1fr) 170px auto}.step{grid-column:auto;grid-template-columns:44px minmax(0,1fr) 44px}}
+.res{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.rc{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--red);border:1.5px solid var(--gold)}
+.rc b{display:block}.rc small{color:#ffe7c2}
+.tools{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+</style>
+<section id="t-draw" hidden aria-labelledby="h-draw">
+  <div class="sec-h"><h2 id="h-draw">第四關：轉盤抽籤</h2><p>區域大小 = 投入積分 + 基礎分 25</p></div>
+  <div id="dr"></div>
+</section>
+
+<style>
+.wl{display:grid;gap:8px;margin:10px 0}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:8px;align-items:center}
+.wr button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-size:20px;cursor:pointer}
+.wr .p{grid-column:1/-1;font-size:13px;color:var(--muted);margin-top:-4px}
+.wbtns{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<section id="t-wheel" hidden aria-labelledby="h-wheel">
+  <div class="sec-h"><h2 id="h-wheel">自由轉盤</h2><p>自己設定選項與比例</p></div>
+  <div class="drawgrid">
+    <div><div class="wheel"><canvas id="fw"></canvas></div><div class="spinrow"><button class="btn gold" id="spinW" type="button">轉動轉盤</button></div></div>
+    <div class="card">
+      <h3 style="font-size:22px;color:var(--gold)">選項與比例</h3>
+      <p class="note">數字越大，區域越大</p>
+      <div id="wl" class="wl"></div>
+      <div class="wbtns">
+        <button class="btn sm" id="wAdd" type="button">新增選項</button>
+        <button class="btn sm ghost" id="wPl" type="button">帶入五位玩家</button>
+        <button class="btn sm ghost" id="wEq" type="button">全部相同比例</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.me{max-width:560px;margin:0 auto;display:grid;gap:14px;justify-items:center;text-align:center}
+.me .fl{width:100%;text-align:start;display:grid;gap:4px;color:var(--muted);font-size:14px}
+.sync{font-size:14px;color:var(--muted);min-height:1.5em}
+.myv{max-width:620px;margin:0 auto}
+.myv .vrow{grid-template-columns:auto minmax(0,1fr) 96px}
+.myv .ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+</style>
+<section id="t-me" hidden aria-labelledby="h-me">
+  <div class="sec-h"><h2 id="h-me">我的資料</h2><p>主持人會看到你填寫的內容</p></div>
+  <div class="card me" id="mecard"></div>
+</section>
+<section id="t-myvote" hidden aria-labelledby="h-myvote">
+  <div class="sec-h"><h2 id="h-myvote">我的投票</h2><p>100 分分給別人的禮物，只有你和主持人看得到</p></div>
+  <div class="card myv" id="myv"></div>
+</section>
+<style>
+.who{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.whob{display:grid;justify-items:center;gap:8px;padding:18px 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;text-align:center;min-height:170px}
+.whob:hover{border-color:var(--gold)}
+.whob b{font-size:18px}
+.whob .note{font-size:13px}
+.whob.new{border-style:dashed}
+.kgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.kgrid{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:start}}
+.kgrid .me,.kgrid .myv{max-width:none;margin:0}
+.kfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:18px}
+.kexit{margin-top:34px;text-align:center}
+.kexit button{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:44px;cursor:pointer;font-size:14px}
+</style>
+<section id="t-turn" hidden aria-labelledby="h-turn">
+  <div class="sec-h"><h2 id="h-turn">輪流填寫</h2><p>填完後把裝置交給下一位</p></div>
+  <div id="turnbox"></div>
+  <div class="kexit"><button id="kioskOff" type="button">主持人返回</button></div>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(4,16,11,.72)}
+.mbox{width:min(100%,440px);text-align:center;background:var(--pine2);border:2px solid var(--gold);border-radius:26px;padding:28px 22px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:pop .35s ease-out}
+.mbox h3{font-size:clamp(24px,5vw,32px);margin:12px 0 6px}
+.mbox p{margin:0 0 18px;color:var(--muted)}
+.mbox .av{margin:0 auto}
+.mbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+</style>
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
